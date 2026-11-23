@@ -1,0 +1,12 @@
+Serial:
+~/Desktop/cs455/project/artifacts/project_executable ~/Desktop/model_data/tokenizer/token_file.bin train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0
+
+MPI:
+mpirun -np 4 --host master:8 ~/Desktop/cs455/project/artifacts/project_executable ~/Desktop/model_data/tokenizer/token_file.bin train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0
+
+Cuda:
+~/Desktop/cs455/project/artifacts/project_executable ~/Desktop/model_data/tokenizer/token_file.bin train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0
+
+
+MPI+Cuda:
+mpirun -np 4 --host master:8 ~/Desktop/cs455/project/artifacts/project_executable ~/Desktop/model_data/tokenizer/token_file.bin train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0
