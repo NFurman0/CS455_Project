@@ -1,6 +1,7 @@
 #include <optional>
 #include <random>
 #include <chrono>
+#include <algorithm>
 #include "architecture_globals.h"
 #include "tokenizer.h"
 #include "embedding_matrix.h"
@@ -115,12 +116,13 @@ class MiniLLM {
         TokenVector get_predictions(TokenVector *t) {
             this->apply(t);
 
-            std::vector<u_int16_t> *tokens = new std::vector<u_int16_t>();
+            std::vector<u_int8_t> *tokens = new std::vector<u_int8_t>();
             tokens->resize(t->length());
 
             for(int i = 0; i < t->length(); i++) {
-                u_int16_t max_ind = 0;
-                for(u_int16_t j = 1; j < TOKEN_COUNT; j++) {
+                u_int8_t max_ind = 0;
+
+                for(int j = 1; j < TOKEN_COUNT; j++) {
                     if(this->output->data[i * this->output->cols + max_ind] < this->output->data[i * this->output->cols + j]) {
                         max_ind = j;
                     }
@@ -132,7 +134,7 @@ class MiniLLM {
             return TokenVector(tokens);
         }
 
-        void debug_train(std::vector<std::string> inputs, Tokenizer tokenizer) {
+        void debug_train(std::vector<std::string> inputs, std::ofstream &debug_file) {
             srand(time(0));
 
             std::random_device rd;
@@ -140,16 +142,17 @@ class MiniLLM {
 
             std::shuffle(inputs.begin(), inputs.end(), g);
 
-            for(int i = 0; i < inputs.size(); i++) {
-                auto t1 = std::chrono::high_resolution_clock::now();
+            auto start_time = std::chrono::high_resolution_clock::now();
 
-                std::vector<u_int16_t> t = tokenizer.tokenize(inputs[i], true);
+            for(int i = 0; i < inputs.size(); i++) {
+                
+                std::vector<u_int8_t> t = TokenVector::tokenize(inputs[i], true);
                 if(t.size() < 2) {
                     printf("Skipping training sample with fewer than two tokens.\n");
                     continue;
                 }
 
-                std::vector<u_int16_t> sub_token_stream(t.begin(), t.begin() + std::min(CONTEXT_WINDOW, (int) t.size() - 1));
+                std::vector<u_int8_t> sub_token_stream(t.begin(), t.begin() + std::min(CONTEXT_WINDOW, (int) t.size() - 1));
 
                 int num_iters = (t.size() > CONTEXT_WINDOW)? t.size() - CONTEXT_WINDOW : 1;
 
@@ -160,54 +163,57 @@ class MiniLLM {
                     TokenVector input_vec(&sub_token_stream);
                     TokenVector results = this->get_predictions(&input_vec);
 
-                    std::string input_string_translated = tokenizer.translate(&input_vec);
-                    std::string prediction_string = tokenizer.translate(&results);
-
-
                     //set up sub_token_stream for the backwards pass and next iteration of the forwards pass
-                    sub_token_stream = std::vector<u_int16_t>(t.begin() + j, t.begin() + j + std::min(CONTEXT_WINDOW, (int) t.size() - j));
+                    sub_token_stream = std::vector<u_int8_t>(t.begin() + j, t.begin() + j + std::min(CONTEXT_WINDOW, (int) t.size() - j));
 
                     TokenVector output_vec(&sub_token_stream);
                     
                     if(j == num_iters) {
-                        printf("Input text:---------\n%s\n---------\n", input_string_translated.c_str());
-                        printf("Prediction complete:---------\n%s\n---------\n", prediction_string.c_str());
+                        float correct_token_prob;
                         float loss_mean = 0;
                         float loss;
+                        float acc_mean = 0;
+
                         for(int i = 0; i < this->output->rows; i++) {
-                            loss = -1*std::logf(this->output->data[i * this->output->cols + output_vec.get(i)]);
+                            correct_token_prob = this->output->data[i * this->output->cols + output_vec.get(i)];
+                            
+                            loss = -1*std::logf(correct_token_prob);
                             loss_mean += loss;
+
+                            acc_mean += correct_token_prob; //we measure accuracy as the percentage chance of giving the correct output
                             //printf("intok: %d, correct: %d, predicted: %d, probability: %f, correct_prob: %f, loss:%f.\n", input_vec.get(i), output_vec.get(i), results.get(i), this->output->data[i * this->output->cols + results.get(i)], this->output->data[i * this->output->cols + output_vec.get(i)], loss);
                         }
                         loss_mean /= this->output->rows;
-                        printf("Mean loss across this prediction: %f.\n", loss_mean);
+                        acc_mean /= this->output->rows;
+
+                        auto finish_time = std::chrono::high_resolution_clock::now();
+                        std::chrono::duration<double, std::milli> ms_ellapsed = finish_time - start_time;
+
+                        debug_file << ms_ellapsed.count() << "," << loss_mean << "," << acc_mean << "\n";
+
+                        printf("Mean loss across this prediction: %f, accuracy: %f.\n", loss_mean, acc_mean);
+                        
                     }
-                    
                     
                     this->backprop(&output_vec);
                 }
-
-                auto t2 = std::chrono::high_resolution_clock::now();
-                std::chrono::duration<double, std::milli> ms_ellapsed = t2 - t1;
-
-                printf("Input string complete in %f ms:---------\n", ms_ellapsed.count());
             }
         }
 
-        void execute(std::string input, Tokenizer tokenizer) {
+        void execute(std::string input) {
             printf("not implemented, returning\n");
             return;
             //repeatedly calls apply + softmax and prints each output token until the output token is eos
-            u_int16_t output_token = 1;
+            u_int8_t output_token = 1;
             printf("\nOUTPUT:-------------\n");
-            auto tokens =  tokenizer.tokenize(input, false);
+            auto tokens =  TokenVector::tokenize(input, false);
             TokenVector input_window(&tokens);
             while(output_token != 0) {
                 TokenVector preds = get_predictions(&input_window);
 
                 output_token = preds.get(preds.length() - 1);
                 input_window.append_token_to_back(output_token);
-                printf("%s", tokenizer.translate(output_token).c_str());
+                printf("%.*s", 1, output_token);
             }
             printf("\nOutput Complete----------------------------");
         }
