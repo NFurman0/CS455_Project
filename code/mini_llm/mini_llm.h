@@ -156,8 +156,6 @@ class MiniLLM {
 
                 int num_iters = (t.size() > CONTEXT_WINDOW)? t.size() - CONTEXT_WINDOW : 1;
 
-                printf("----Beggining calculation for %d tokens, input:---------\n%s\n---------\n", t.size(), inputs[i].c_str());
-
                 for(int j = 1; j <= num_iters; j++) { //process the input stream that starts from token i
                     printf("----Getting predictions for iteration %d of %d:---------\n", j, num_iters);
                     TokenVector input_vec(&sub_token_stream);
@@ -189,10 +187,7 @@ class MiniLLM {
                         auto finish_time = std::chrono::high_resolution_clock::now();
                         std::chrono::duration<double, std::milli> ms_ellapsed = finish_time - start_time;
 
-                        debug_file << ms_ellapsed.count() << "," << loss_mean << "," << acc_mean << "\n";
-
-                        printf("Mean loss across this prediction: %f, accuracy: %f.\n", loss_mean, acc_mean);
-                        
+                        debug_file << ms_ellapsed.count() << "," << loss_mean << "," << acc_mean << "\n";                        
                     }
                     
                     this->backprop(&output_vec);
