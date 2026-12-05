@@ -40,7 +40,7 @@ class EmbeddingMatrix {
             this->output.rows = t->length(); //set rows to the size of this input (this is fine since it has CONTEXT_WINDOW capacity which is bigger)
 
             for(int i = 0; i < this->output.rows; i++) {
-                u_int16_t token = t->get(i);
+                u_int8_t token = t->get(i);
 
                 for(int j = 0; j < this->output.cols; j++) {
                     this->output.data[i * this->output.cols + j] = this->matrix.data[token * this->matrix.cols + j];

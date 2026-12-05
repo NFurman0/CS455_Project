@@ -19,17 +19,13 @@ namespace Project_MPI {
 enum mpi_instruction_type: int {
     invalid_instruction,
     terminate_program,
-    multiply,
-    element_mult,
-    element_add,
+    multiply
 };
 
 //signatures for the mpi functions
 //the parameters passed to these are just buffers, ROOT will broadcast the necessary values
 namespace mpi_work_funcs {
     void mat_mul(Matrix *A, Matrix *B, Matrix *C, bool transpose_a, bool transpose_b);
-    void element_mult(Matrix *A, Matrix *B, Matrix *C, bool use_a_for_output);
-    void element_add(Matrix *A, Matrix *B, Matrix *C, bool use_a_for_output);
 }
 
 

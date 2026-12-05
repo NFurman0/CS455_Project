@@ -17,11 +17,9 @@ namespace Project_MPI { //temporary initialization, we set the actual values in 
  */
 void await_summons() {
     //initialize local Matrices with adequate size for all operations
-    Matrix dummy_a(CONTEXT_WINDOW, TOKEN_COUNT); //the largest matrix is the output of the LM head
+    Matrix dummy_a(CONTEXT_WINDOW, TOKEN_COUNT); //the largest matrix is the embedding matrix
     Matrix dummy_b(CONTEXT_WINDOW, TOKEN_COUNT); 
     Matrix dummy_c(CONTEXT_WINDOW, TOKEN_COUNT);
-
-    float stddev_buffer[CONTEXT_WINDOW];
 
     //loop recieving commands from ROOT until it says the program is done
     mpi_instruction_type next_instruction = mpi_instruction_type::invalid_instruction;
@@ -31,8 +29,6 @@ void await_summons() {
 
         //this should be a switch but switch statements are ugly and use like twice as many lines for the same code
         if(next_instruction == mpi_instruction_type::multiply) mpi_work_funcs::mat_mul(&dummy_a, &dummy_b, &dummy_c, false, false);
-        else if(next_instruction == mpi_instruction_type::element_mult) mpi_work_funcs::element_mult(&dummy_a, &dummy_b, &dummy_c, false);
-        else if(next_instruction == mpi_instruction_type::element_add) mpi_work_funcs::element_add(&dummy_a, &dummy_b, &dummy_c, false);
         else if(next_instruction != mpi_instruction_type::terminate_program) {
             printf("Error: invalid instruction recieved.\n");
             exit(1);
