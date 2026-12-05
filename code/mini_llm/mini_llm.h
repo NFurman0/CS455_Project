@@ -157,7 +157,6 @@ class MiniLLM {
                 int num_iters = (t.size() > CONTEXT_WINDOW)? t.size() - CONTEXT_WINDOW : 1;
 
                 for(int j = 1; j <= num_iters; j++) { //process the input stream that starts from token i
-                    printf("----Getting predictions for iteration %d of %d:---------\n", j, num_iters);
                     TokenVector input_vec(&sub_token_stream);
                     TokenVector results = this->get_predictions(&input_vec);
 
