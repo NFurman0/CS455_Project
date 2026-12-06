@@ -37,7 +37,7 @@ void main_logic(int argc, char **argv) {
     std::string valid_modes[3] = {"exec", "train_init", "train_read"};
     execution_mode mode;
 
-    if(argc == 5 || argc == 7) {
+    if(argc == 4 || argc == 7) {
         int i = 0;
         for(; i < 3; i++) {
             if(argv[1] == valid_modes[i]) {

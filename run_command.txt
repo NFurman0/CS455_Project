@@ -1,12 +1,22 @@
 Serial:
-~/Desktop/cs455/project/artifacts/project_executable train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0 ~/Downloads/debug.csv
+/project/project/artifacts/project_executable train_init /project/project/model_data/training_data/TinyStories-train.txt ~Desktop/cloud/project/model_data/serial2 0 0 ~/Downloads/serial2.csv
 
 MPI:
-mpirun -np 4 --host master:8 ~/Desktop/cs455/project/artifacts/project_executable train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0 ~/Downloads/debug.csv
+mpirun -np 3 \
+  --mca pml ob1 \
+  --mca btl tcp,self \
+  --mca oob_tcp_if_include 192.168.68.0/24 \
+  --mca btl_tcp_if_include 192.168.68.0/24 \
+  --host master:1,jmuzy@slave1:1,gpgpup@slave2:1 /project/project/artifacts/project_executable train_init /project/model_data/training_data/TinyStories-train.txt ~/Desktop/cloud/project/model_data/mpi1 0 0 ~/Downloads/mpi1.csv
 
 Cuda:
-~/Desktop/cs455/project/artifacts/project_executable train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0 ~/Downloads/debug.csv
+/project/project/artifacts/project_executable train_init /project/model_data/training_data/TinyStories-train.txt ~Desktop/cloud/project/model_data/cuda2 0 0 ~/Downloads/cuda2.csv
 
 
 MPI+Cuda:
-mpirun -np 4 --host master:8 ~/Desktop/cs455/project/artifacts/project_executable train_init ~/Desktop/model_data/training_data/TinyStories-train.txt ~/Desktop/model_data/matrices 0 0 ~/Downloads/debug.csv
+mpirun -np 3 \
+  --mca pml ob1 \
+  --mca btl tcp,self \
+  --mca oob_tcp_if_include 192.168.68.0/24 \
+  --mca btl_tcp_if_include 192.168.68.0/24 \
+  --host master:1,jmuzy@slave1:1,gpgpup@slave2:1 /project/project/artifacts/project_executable train_init /project/model_data/training_data/TinyStories-train.txt ~/Desktop/cloud/project/model_data/mpi+cuda1 0 0 ~/Downloads/mpi+cuda1.csv

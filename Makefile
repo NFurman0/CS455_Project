@@ -425,3 +425,5 @@ mpi_cuda:
 	$(MPICC) $(INCLUDE) $(MPI_LDFLAGS) -o ./artifacts/project_executable ./artifacts/main_logic.o ./artifacts/matrix_cuda_cu.o ./artifacts/matrix_mpi_plus_cuda.o ./artifacts/main_wrapper.o $(LIBRARIES)
 
 
+#remember to use sudo env "PATH=$PATH" make [type]
+#to allow for running make in the root directory

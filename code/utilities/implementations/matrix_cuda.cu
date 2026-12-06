@@ -3,7 +3,7 @@
 #include "matrix_utilities.h"
 
 //macro to check that an operation succeeds, aborting on failures
-#define checkCudaErrors(expression) do {cudaError_t error = expression; if(error != cudaSuccess) {printf("Error: %s\n", cudaGetErrorString(error)); exit(1);}} while(0);
+#define checkCudaErrors(expression) do {cudaError_t error = expression; if(error != cudaSuccess) {printf("Cuda Error: %s\n", cudaGetErrorString(error)); exit(1);}} while(0);
 
 extern "C" {
     void cuda_launch_mat_mul(Matrix *A, Matrix *B, Matrix *C, bool transpose_a, bool transpose_b, int row_offset, int rows_to_do);

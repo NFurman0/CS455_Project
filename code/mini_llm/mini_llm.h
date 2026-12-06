@@ -130,7 +130,6 @@ class MiniLLM {
                 (*tokens)[i] = max_ind;
             }
             
-            //shouldn't happen except for floating point error making the probabilities not sum to 1 (or rng was not < 1)
             return TokenVector(tokens);
         }
 
@@ -195,19 +194,17 @@ class MiniLLM {
         }
 
         void execute(std::string input) {
-            printf("not implemented, returning\n");
-            return;
             //repeatedly calls apply + softmax and prints each output token until the output token is eos
-            u_int8_t output_token = 1;
+            u_int8_t output_token = 0;
             printf("\nOUTPUT:-------------\n");
             auto tokens =  TokenVector::tokenize(input, false);
             TokenVector input_window(&tokens);
-            while(output_token != 0) {
-                TokenVector preds = get_predictions(&input_window);
-
+            while(output_token != 255) {
+                TokenVector preds = this->get_predictions(&input_window);
                 output_token = preds.get(preds.length() - 1);
                 input_window.append_token_to_back(output_token);
-                printf("%.*s", 1, output_token);
+
+                printf("%c.", ((char) output_token));
             }
             printf("\nOutput Complete----------------------------");
         }

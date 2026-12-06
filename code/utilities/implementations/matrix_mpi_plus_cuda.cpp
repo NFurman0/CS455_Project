@@ -38,11 +38,15 @@ void mpi_work_funcs::mat_mul(Matrix *A, Matrix *B, Matrix *C, bool transpose_a, 
         
         //pretend C's data starts at start_row
         float *original_pointer = C->data;
+        int original_rows = C->rows;
+
         C->data = C->data + (start_row * C->cols);
+        C->rows = remainder_rows;
 
         cuda_launch_mat_mul(A, B, C, transpose_a, transpose_b, start_row, remainder_rows);
 
         C->data = original_pointer; //restore the rest of C
+        C->rows = original_rows;
     }
 }
 
