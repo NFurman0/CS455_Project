@@ -204,7 +204,7 @@ class MiniLLM {
                 output_token = preds.get(preds.length() - 1);
                 input_window.append_token_to_back(output_token);
 
-                printf("%c.", ((char) output_token));
+                printf("%c", ((char) output_token));
             }
             printf("\nOutput Complete----------------------------");
         }
